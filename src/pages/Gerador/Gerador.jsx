@@ -7,6 +7,10 @@ import {
   LOTTERY_CATALOG,
 } from "../../data/lotteries";
 
+import {
+  getLotofacilAnalyticalGame,
+} from "../../services/lotteryResultsService";
+
 const MIN_GAMES = 1;
 const MAX_GAMES = 20;
 
@@ -191,15 +195,68 @@ export default function Gerador() {
     clearGeneration();
   }
 
-  function handleGenerate() {
+  async function handleGenerate() {
+    setCopyStatus("");
+
+    if (
+      selectedLotteryKey ===
+      "lotofacil"
+    ) {
+      try {
+        const result =
+          await getLotofacilAnalyticalGame();
+
+        const analyticalGame =
+          result.game
+            .slice()
+            .sort(
+              (first, second) =>
+                first - second,
+            )
+            .map(formatNumber);
+
+        /*
+         * Não forçamos diversidade.
+         *
+         * Se a evidência atual aponta
+         * para as mesmas 15 dezenas,
+         * jogos adicionais podem repetir
+         * exatamente essa combinação.
+         */
+        const analyticalGames =
+          Array.from(
+            { length: amount },
+            () =>
+              analyticalGame.slice(),
+          );
+
+        setGames(
+          analyticalGames,
+        );
+
+        return;
+      } catch (error) {
+        console.error(
+          "[LOTOFACIL_ANALYTICAL_GENERATION_ERROR]",
+          error,
+        );
+
+        setGames([]);
+
+        return;
+      }
+    }
+
+    /*
+     * Outras modalidades permanecem
+     * exatamente no fluxo existente.
+     */
     setGames(
       generateGames(
         selectedLottery,
         amount,
       ),
     );
-
-    setCopyStatus("");
   }
 
   async function handleCopy() {
@@ -457,7 +514,7 @@ export default function Gerador() {
             {games.map(
               (game, gameIndex) => (
                 <article
-                  key={game.join("-")}
+                  key={`${gameIndex}-${game.join("-")}`}
                   className="generator-game-card"
                 >
                   <header>
@@ -503,6 +560,7 @@ export default function Gerador() {
     </section>
   );
 }
+
 
 
 

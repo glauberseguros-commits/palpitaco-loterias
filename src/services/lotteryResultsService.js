@@ -355,3 +355,46 @@ export function getLotteryApiBaseUrl() {
 }
 
 
+
+export async function getLotofacilAnalyticalGame() {
+  const payload = await requestJson(
+    "/api/lotteries/lotofacil/generate",
+  );
+
+  if (
+    !Array.isArray(payload.game) ||
+    payload.game.length !== 15
+  ) {
+    throw new Error(
+      "A API não retornou um jogo válido da Lotofácil.",
+    );
+  }
+
+  const game =
+    payload.game
+      .map(Number)
+      .filter(
+        (number) =>
+          Number.isInteger(number) &&
+          number >= 1 &&
+          number <= 25,
+      );
+
+  if (game.length !== 15) {
+    throw new Error(
+      "O jogo analítico da Lotofácil é inválido.",
+    );
+  }
+
+  return {
+    game,
+    history:
+      payload.history || null,
+
+    strategy:
+      payload.strategy || null,
+
+    generatedBy:
+      payload.generatedBy || null,
+  };
+}

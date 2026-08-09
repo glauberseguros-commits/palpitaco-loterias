@@ -7,6 +7,9 @@ import { pathToFileURL } from "node:url";
 import lotteriesRouter
   from "../routes/lotteries.js";
 
+import lotofacilGeneratorRouter
+  from "../routes/lotofacilGenerator.js";
+
 export function createApp() {
   const app = express();
 
@@ -37,6 +40,11 @@ export function createApp() {
       readOnly: true,
     });
   });
+
+  app.use(
+    "/api/lotteries",
+    lotofacilGeneratorRouter,
+  );
 
   app.use(
     "/api/lotteries",
@@ -109,3 +117,4 @@ const executedDirectly =
 if (executedDirectly) {
   startServer();
 }
+
