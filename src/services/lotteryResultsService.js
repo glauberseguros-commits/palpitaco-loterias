@@ -356,38 +356,90 @@ export function getLotteryApiBaseUrl() {
 
 
 
-export async function getLotofacilAnalyticalGame() {
-  const payload = await requestJson(
-    "/api/lotteries/lotofacil/generate",
-  );
+export async function getLotofacilAnalyticalGames(
+  amount = 1,
+) {
+  const requestedAmount =
+    Number(amount);
 
   if (
-    !Array.isArray(payload.game) ||
-    payload.game.length !== 15
+    !Number.isInteger(
+      requestedAmount,
+    ) ||
+    requestedAmount < 1 ||
+    requestedAmount > 100
   ) {
     throw new Error(
-      "A API não retornou um jogo válido da Lotofácil.",
+      "Quantidade de jogos da Lotofácil inválida.",
     );
   }
 
-  const game =
-    payload.game
-      .map(Number)
-      .filter(
-        (number) =>
-          Number.isInteger(number) &&
-          number >= 1 &&
-          number <= 25,
-      );
+  const parameters =
+    new URLSearchParams();
 
-  if (game.length !== 15) {
+  parameters.set(
+    "amount",
+    String(requestedAmount),
+  );
+
+  const payload =
+    await requestJson(
+      `/api/lotteries/lotofacil/generate?${parameters.toString()}`,
+    );
+
+  if (
+    !Array.isArray(
+      payload.games,
+    ) ||
+    payload.games.length !==
+      requestedAmount
+  ) {
     throw new Error(
-      "O jogo analítico da Lotofácil é inválido.",
+      "A API não retornou a quantidade esperada de jogos.",
+    );
+  }
+
+  const games =
+    payload.games.map(
+      (game) => {
+        if (
+          !Array.isArray(game) ||
+          game.length !== 15
+        ) {
+          throw new Error(
+            "A API retornou um jogo inválido da Lotofácil.",
+          );
+        }
+
+        return game
+          .map(Number)
+          .sort(
+            (first, second) =>
+              first - second,
+          );
+      },
+    );
+
+  const unique =
+    new Set(
+      games.map(
+        (game) =>
+          game.join("-"),
+      ),
+    );
+
+  if (
+    unique.size !==
+    games.length
+  ) {
+    throw new Error(
+      "A API retornou jogos duplicados.",
     );
   }
 
   return {
-    game,
+    games,
+
     history:
       payload.history || null,
 
@@ -398,3 +450,25 @@ export async function getLotofacilAnalyticalGame() {
       payload.generatedBy || null,
   };
 }
+
+export async function getLotofacilAnalyticalGame() {
+  const result =
+    await getLotofacilAnalyticalGames(
+      1,
+    );
+
+  return {
+    game:
+      result.games[0],
+
+    history:
+      result.history,
+
+    strategy:
+      result.strategy,
+
+    generatedBy:
+      result.generatedBy,
+  };
+}
+

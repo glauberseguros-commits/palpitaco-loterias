@@ -3,7 +3,7 @@
 import express from "express";
 
 import {
-  generateCurrentLotofacilGame,
+  generateCurrentLotofacilGames,
 } from "../services/lotofacilGeneratorService.js";
 
 const router =
@@ -11,10 +11,44 @@ const router =
 
 router.get(
   "/lotofacil/generate",
-  async (_request, response, next) => {
+  async (
+    request,
+    response,
+    next,
+  ) => {
     try {
+      const amount =
+        request.query.amount ===
+          undefined
+          ? 1
+          : Number(
+              request.query.amount,
+            );
+
+      if (
+        !Number.isInteger(amount) ||
+        amount < 1 ||
+        amount > 100
+      ) {
+        return response
+          .status(400)
+          .json({
+            ok: false,
+
+            error: {
+              code:
+                "INVALID_AMOUNT",
+
+              message:
+                "Quantidade deve estar entre 1 e 100.",
+            },
+          });
+      }
+
       const result =
-        await generateCurrentLotofacilGame();
+        await generateCurrentLotofacilGames(
+          amount,
+        );
 
       return response.json({
         ok: true,

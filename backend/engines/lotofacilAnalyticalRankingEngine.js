@@ -4,37 +4,38 @@
  * PALPITACO LOTERIAS
  * LOTOFÁCIL — ANALYTICAL RANKING ENGINE
  *
- * Estratégia baseline validada em:
- * 3.453 concursos walk-forward
- * 255 combinações de camadas
- *
- * Melhor estratégia:
+ * Estratégia validada:
  *
  * historicalFrequency
  * +
  * lowRelativeDelayNonZero
  *
- * Objetivo:
- * selecionar 15 dezenas visando maximizar
- * ocorrências de 13, 14 ou 15 acertos.
+ * Regras:
  *
- * NÃO EXISTE:
- * - aleatoriedade
- * - regra de diversidade
- * - bloqueio de repetição
- * - penalização porque uma dezena já apareceu
+ * - todas as 25 dezenas permanecem elegíveis;
+ * - nenhuma aleatoriedade;
+ * - nenhuma proibição por repetição;
+ * - nenhuma diversidade artificial;
+ * - N jogos solicitados = N combinações distintas;
+ * - as combinações são ordenadas pela própria
+ *   evidência analítica do ranking.
  */
 
 const LOTOFACIL_UNIVERSE = 25;
 const LOTOFACIL_DRAW_SIZE = 15;
+const LOTOFACIL_MAX_GAMES = 100;
 
 function average(values) {
-  if (!Array.isArray(values) || values.length === 0) {
+  if (
+    !Array.isArray(values) ||
+    values.length === 0
+  ) {
     return 0;
   }
 
   return values.reduce(
-    (sum, value) => sum + value,
+    (sum, value) =>
+      sum + value,
     0,
   ) / values.length;
 }
@@ -42,39 +43,48 @@ function average(values) {
 function normalizeHistory(history = []) {
   return history
     .map((contest) => {
-      const numbers = Array.from(
-        new Set(
-          (Array.isArray(contest?.numbers)
-            ? contest.numbers
-            : []
-          )
-            .map(Number)
-            .filter(
-              (number) =>
-                Number.isInteger(number) &&
-                number >= 1 &&
-                number <= LOTOFACIL_UNIVERSE,
-            ),
-        ),
-      );
+      const numbers =
+        Array.from(
+          new Set(
+            (
+              Array.isArray(contest?.numbers)
+                ? contest.numbers
+                : []
+            )
+              .map(Number)
+              .filter(
+                (number) =>
+                  Number.isInteger(number) &&
+                  number >= 1 &&
+                  number <= LOTOFACIL_UNIVERSE,
+              ),
+          ),
+        );
 
       return {
         ...contest,
         numbers,
-        numberSet: new Set(numbers),
+        numberSet:
+          new Set(numbers),
       };
     })
     .filter(
       (contest) =>
-        contest.numbers.length === LOTOFACIL_DRAW_SIZE,
+        contest.numbers.length ===
+        LOTOFACIL_DRAW_SIZE,
     );
 }
 
-function historicalFrequency(history, number) {
+function historicalFrequency(
+  history,
+  number,
+) {
   let appearances = 0;
 
   for (const contest of history) {
-    if (contest.numberSet.has(number)) {
+    if (
+      contest.numberSet.has(number)
+    ) {
       appearances += 1;
     }
   }
@@ -84,21 +94,36 @@ function historicalFrequency(history, number) {
     : 0;
 }
 
-function currentDelay(history, number) {
+function currentDelay(
+  history,
+  number,
+) {
   for (
-    let index = history.length - 1;
+    let index =
+      history.length - 1;
     index >= 0;
     index -= 1
   ) {
-    if (history[index].numberSet.has(number)) {
-      return history.length - 1 - index;
+    if (
+      history[index]
+        .numberSet
+        .has(number)
+    ) {
+      return (
+        history.length -
+        1 -
+        index
+      );
     }
   }
 
   return history.length;
 }
 
-function averageInterval(history, number) {
+function averageInterval(
+  history,
+  number,
+) {
   const positions = [];
 
   for (
@@ -106,7 +131,11 @@ function averageInterval(history, number) {
     index < history.length;
     index += 1
   ) {
-    if (history[index].numberSet.has(number)) {
+    if (
+      history[index]
+        .numberSet
+        .has(number)
+    ) {
       positions.push(index);
     }
   }
@@ -131,35 +160,48 @@ function averageInterval(history, number) {
   return average(intervals);
 }
 
-function buildHistoricalFrequencyRanking(history) {
+function buildHistoricalFrequencyRanking(
+  history,
+) {
   return Array.from(
     { length: LOTOFACIL_UNIVERSE },
-    (_, index) => index + 1,
+    (_, index) =>
+      index + 1,
   )
     .map((number) => ({
       number,
-      value: historicalFrequency(
-        history,
-        number,
-      ),
+
+      value:
+        historicalFrequency(
+          history,
+          number,
+        ),
     }))
     .sort(
-      (a, b) =>
-        b.value - a.value ||
-        a.number - b.number,
+      (first, second) =>
+        second.value -
+          first.value ||
+        first.number -
+          second.number,
     )
     .map(
       (item, index) => ({
-        number: item.number,
-        rank: index + 1,
+        number:
+          item.number,
+
+        rank:
+          index + 1,
       }),
     );
 }
 
-function buildLowRelativeDelayRanking(history) {
+function buildLowRelativeDelayRanking(
+  history,
+) {
   return Array.from(
     { length: LOTOFACIL_UNIVERSE },
-    (_, index) => index + 1,
+    (_, index) =>
+      index + 1,
   )
     .map((number) => {
       const delay =
@@ -174,29 +216,32 @@ function buildLowRelativeDelayRanking(history) {
           number,
         );
 
-      /*
-       * Delay zero não ganha vantagem
-       * nesta camada.
-       */
       const relativeDelay =
-        delay === 0 || interval <= 0
+        delay === 0 ||
+        interval <= 0
           ? Number.POSITIVE_INFINITY
           : delay / interval;
 
       return {
         number,
-        value: relativeDelay,
+        value:
+          relativeDelay,
       };
     })
     .sort(
-      (a, b) =>
-        a.value - b.value ||
-        a.number - b.number,
+      (first, second) =>
+        first.value -
+          second.value ||
+        first.number -
+          second.number,
     )
     .map(
       (item, index) => ({
-        number: item.number,
-        rank: index + 1,
+        number:
+          item.number,
+
+        rank:
+          index + 1,
       }),
     );
 }
@@ -212,7 +257,9 @@ function rankingMap(ranking) {
   );
 }
 
-export function rankLotofacilNumbers(historyInput = []) {
+export function rankLotofacilNumbers(
+  historyInput = [],
+) {
   const history =
     normalizeHistory(
       historyInput,
@@ -240,7 +287,8 @@ export function rankLotofacilNumbers(historyInput = []) {
 
   return Array.from(
     { length: LOTOFACIL_UNIVERSE },
-    (_, index) => index + 1,
+    (_, index) =>
+      index + 1,
   )
     .map((number) => {
       const historicalRank =
@@ -263,12 +311,10 @@ export function rankLotofacilNumbers(historyInput = []) {
           relativeDelayRank,
 
         /*
-         * Consenso exatamente igual ao
-         * método vencedor da auditoria.
+         * Consenso das posições
+         * das duas evidências.
          *
-         * Não é score de negócio.
-         * É somente posição média entre
-         * os dois rankings.
+         * Não há peso arbitrário.
          */
         consensusRank:
           (
@@ -278,37 +324,253 @@ export function rankLotofacilNumbers(historyInput = []) {
       };
     })
     .sort(
-      (a, b) =>
-        a.consensusRank -
-          b.consensusRank ||
-        a.number -
-          b.number,
+      (first, second) =>
+        first.consensusRank -
+          second.consensusRank ||
+        first.number -
+          second.number,
     );
+}
+
+function compareNumberArrays(
+  first,
+  second,
+) {
+  const length =
+    Math.min(
+      first.length,
+      second.length,
+    );
+
+  for (
+    let index = 0;
+    index < length;
+    index += 1
+  ) {
+    if (
+      first[index] !==
+      second[index]
+    ) {
+      return (
+        first[index] -
+        second[index]
+      );
+    }
+  }
+
+  return (
+    first.length -
+    second.length
+  );
+}
+
+function compareCandidates(
+  first,
+  second,
+) {
+  if (
+    first.totalRank !==
+    second.totalRank
+  ) {
+    return (
+      first.totalRank -
+      second.totalRank
+    );
+  }
+
+  return compareNumberArrays(
+    first.rankingPositions,
+    second.rankingPositions,
+  );
+}
+
+function keepBestCandidates(
+  candidates,
+  limit,
+) {
+  return candidates
+    .sort(compareCandidates)
+    .slice(0, limit);
+}
+
+/*
+ * Calcula exatamente as N melhores
+ * combinações distintas de 15 elementos
+ * do ranking das 25 dezenas.
+ *
+ * É programação dinâmica:
+ * não sorteia combinações e não cria
+ * diferença artificial.
+ */
+function generateBestUniqueCombinations(
+  ranking,
+  requestedAmount,
+) {
+  const amount =
+    Math.min(
+      LOTOFACIL_MAX_GAMES,
+      Math.max(
+        1,
+        Number(requestedAmount) || 1,
+      ),
+    );
+
+  const dp =
+    Array.from(
+      {
+        length:
+          LOTOFACIL_DRAW_SIZE + 1,
+      },
+      () => [],
+    );
+
+  dp[0] = [
+    {
+      totalRank: 0,
+      rankingPositions: [],
+      numbers: [],
+    },
+  ];
+
+  for (
+    let rankingIndex = 0;
+    rankingIndex < ranking.length;
+    rankingIndex += 1
+  ) {
+    const item =
+      ranking[rankingIndex];
+
+    const position =
+      rankingIndex + 1;
+
+    const maximumChosen =
+      Math.min(
+        LOTOFACIL_DRAW_SIZE,
+        rankingIndex + 1,
+      );
+
+    for (
+      let chosen = maximumChosen;
+      chosen >= 1;
+      chosen -= 1
+    ) {
+      const previous =
+        dp[chosen - 1];
+
+      if (
+        previous.length === 0
+      ) {
+        continue;
+      }
+
+      const additions =
+        previous.map(
+          (candidate) => ({
+            totalRank:
+              candidate.totalRank +
+              item.consensusRank,
+
+            rankingPositions: [
+              ...candidate.rankingPositions,
+              position,
+            ],
+
+            numbers: [
+              ...candidate.numbers,
+              item.number,
+            ],
+          }),
+        );
+
+      dp[chosen] =
+        keepBestCandidates(
+          [
+            ...dp[chosen],
+            ...additions,
+          ],
+          amount,
+        );
+    }
+  }
+
+  const unique =
+    new Map();
+
+  for (
+    const candidate of
+      dp[LOTOFACIL_DRAW_SIZE]
+  ) {
+    const game =
+      candidate.numbers
+        .slice()
+        .sort(
+          (first, second) =>
+            first - second,
+        );
+
+    const key =
+      game.join("-");
+
+    if (
+      !unique.has(key)
+    ) {
+      unique.set(
+        key,
+        game,
+      );
+    }
+
+    if (
+      unique.size >= amount
+    ) {
+      break;
+    }
+  }
+
+  const games =
+    Array.from(
+      unique.values(),
+    );
+
+  if (
+    games.length !== amount
+  ) {
+    throw new Error(
+      `Foram geradas ${games.length} combinações únicas; ` +
+      `esperadas ${amount}.`,
+    );
+  }
+
+  return games;
+}
+
+export function generateLotofacilAnalyticalGames(
+  historyInput = [],
+  amount = 1,
+) {
+  const ranking =
+    rankLotofacilNumbers(
+      historyInput,
+    );
+
+  return generateBestUniqueCombinations(
+    ranking,
+    amount,
+  );
 }
 
 export function generateLotofacilAnalyticalGame(
   historyInput = [],
 ) {
-  return rankLotofacilNumbers(
+  return generateLotofacilAnalyticalGames(
     historyInput,
-  )
-    .slice(
-      0,
-      LOTOFACIL_DRAW_SIZE,
-    )
-    .map(
-      (item) =>
-        item.number,
-    )
-    .sort(
-      (a, b) =>
-        a - b,
-    );
+    1,
+  )[0];
 }
 
 export const LOTOFACIL_ANALYTICAL_STRATEGY = {
   contract:
-    "PALPITACO_LOTERIAS_LOTOFACIL_ANALYTICAL_STRATEGY_V1",
+    "PALPITACO_LOTERIAS_LOTOFACIL_ANALYTICAL_STRATEGY_V2_UNIQUE_GAMES",
 
   objective:
     "13_14_15",
@@ -316,11 +578,17 @@ export const LOTOFACIL_ANALYTICAL_STRATEGY = {
   randomSelection:
     false,
 
-  diversityRule:
+  forcedDiversity:
+    false,
+
+  duplicateGamesAllowed:
     false,
 
   repetitionPenalty:
     false,
+
+  maximumGames:
+    LOTOFACIL_MAX_GAMES,
 
   layers: [
     "historicalFrequency",
@@ -328,7 +596,7 @@ export const LOTOFACIL_ANALYTICAL_STRATEGY = {
   ],
 
   combinationMethod:
-    "rank_consensus",
+    "rank_consensus_k_best_unique_combinations",
 
   validation: {
     contestsEvaluated:
@@ -337,16 +605,16 @@ export const LOTOFACIL_ANALYTICAL_STRATEGY = {
     strategiesEvaluated:
       255,
 
-    count13:
+    baselineCount13:
       10,
 
-    count14:
+    baselineCount14:
       1,
 
-    count15:
+    baselineCount15:
       0,
 
-    count13Plus:
+    baselineCount13Plus:
       11,
   },
 };
@@ -354,5 +622,6 @@ export const LOTOFACIL_ANALYTICAL_STRATEGY = {
 export default {
   rankLotofacilNumbers,
   generateLotofacilAnalyticalGame,
+  generateLotofacilAnalyticalGames,
   LOTOFACIL_ANALYTICAL_STRATEGY,
 };

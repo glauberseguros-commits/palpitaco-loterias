@@ -5,12 +5,18 @@ import {
 } from "../repositories/lotteryResultRepository.js";
 
 import {
-  generateLotofacilAnalyticalGame,
+  generateLotofacilAnalyticalGames,
   LOTOFACIL_ANALYTICAL_STRATEGY,
 } from "../engines/lotofacilAnalyticalRankingEngine.js";
 
-const LOTTERY_KEY = "lotofacil";
-const EXPECTED_DRAW_SIZE = 15;
+const LOTTERY_KEY =
+  "lotofacil";
+
+const EXPECTED_DRAW_SIZE =
+  15;
+
+const MAX_GAMES =
+  100;
 
 function normalizeNumbers(values) {
   if (!Array.isArray(values)) {
@@ -40,7 +46,9 @@ async function loadLotofacilHistory() {
 
   const snapshot =
     await database
-      .collection("lottery_results")
+      .collection(
+        "lottery_results",
+      )
       .where(
         "lotteryKey",
         "==",
@@ -57,7 +65,9 @@ async function loadLotofacilHistory() {
 
           return {
             contest:
-              Number(data.contest),
+              Number(
+                data.contest,
+              ),
 
             drawDate:
               String(
@@ -86,7 +96,9 @@ async function loadLotofacilHistory() {
           second.contest,
       );
 
-  if (history.length === 0) {
+  if (
+    history.length === 0
+  ) {
     throw new Error(
       "Histórico oficial da Lotofácil vazio.",
     );
@@ -95,29 +107,79 @@ async function loadLotofacilHistory() {
   return history;
 }
 
-export async function generateCurrentLotofacilGame() {
-  const history =
-    await loadLotofacilHistory();
-
-  const game =
-    generateLotofacilAnalyticalGame(
-      history,
+export async function generateCurrentLotofacilGames(
+  requestedAmount = 1,
+) {
+  const amount =
+    Number(
+      requestedAmount,
     );
 
   if (
-    !Array.isArray(game) ||
-    game.length !== EXPECTED_DRAW_SIZE
+    !Number.isInteger(amount) ||
+    amount < 1 ||
+    amount > MAX_GAMES
   ) {
     throw new Error(
-      "Motor analítico retornou jogo inválido.",
+      `Quantidade de jogos deve estar entre 1 e ${MAX_GAMES}.`,
     );
+  }
+
+  const history =
+    await loadLotofacilHistory();
+
+  const games =
+    generateLotofacilAnalyticalGames(
+      history,
+      amount,
+    );
+
+  if (
+    !Array.isArray(games) ||
+    games.length !== amount
+  ) {
+    throw new Error(
+      "Motor analítico retornou quantidade inválida de jogos.",
+    );
+  }
+
+  const keys =
+    new Set(
+      games.map(
+        (game) =>
+          game.join("-"),
+      ),
+    );
+
+  if (
+    keys.size !== games.length
+  ) {
+    throw new Error(
+      "Motor analítico retornou jogos duplicados.",
+    );
+  }
+
+  for (
+    const game of games
+  ) {
+    if (
+      !Array.isArray(game) ||
+      game.length !==
+        EXPECTED_DRAW_SIZE
+    ) {
+      throw new Error(
+        "Motor analítico retornou jogo inválido.",
+      );
+    }
   }
 
   return {
     lotteryKey:
       LOTTERY_KEY,
 
-    game,
+    amount,
+
+    games,
 
     history: {
       contests:
@@ -150,11 +212,25 @@ export async function generateCurrentLotofacilGame() {
       randomSelection:
         false,
 
-      diversityRule:
+      forcedDiversity:
         false,
 
-      repetitionPenalty:
+      duplicateGamesAllowed:
         false,
     },
+  };
+}
+
+export async function generateCurrentLotofacilGame() {
+  const result =
+    await generateCurrentLotofacilGames(
+      1,
+    );
+
+  return {
+    ...result,
+
+    game:
+      result.games[0],
   };
 }

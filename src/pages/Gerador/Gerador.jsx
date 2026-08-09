@@ -8,11 +8,12 @@ import {
 } from "../../data/lotteries";
 
 import {
-  getLotofacilAnalyticalGame,
+  getLotofacilAnalyticalGames,
 } from "../../services/lotteryResultsService";
 
 const MIN_GAMES = 1;
-const MAX_GAMES = 20;
+const DEFAULT_MAX_GAMES = 20;
+const LOTOFACIL_MAX_GAMES = 100;
 
 function getSecureRandomIndex(
   maximum,
@@ -167,6 +168,19 @@ export default function Gerador() {
       lotteryKey,
     );
 
+    const nextMaximum =
+      lotteryKey === "lotofacil"
+        ? LOTOFACIL_MAX_GAMES
+        : DEFAULT_MAX_GAMES;
+
+    setAmount(
+      (current) =>
+        Math.min(
+          current,
+          nextMaximum,
+        ),
+    );
+
     clearGeneration();
   }
 
@@ -182,9 +196,15 @@ export default function Gerador() {
       return;
     }
 
+    const maximum =
+      selectedLotteryKey ===
+      "lotofacil"
+        ? LOTOFACIL_MAX_GAMES
+        : DEFAULT_MAX_GAMES;
+
     setAmount(
       Math.min(
-        MAX_GAMES,
+        maximum,
         Math.max(
           MIN_GAMES,
           nextAmount,
@@ -204,30 +224,20 @@ export default function Gerador() {
     ) {
       try {
         const result =
-          await getLotofacilAnalyticalGame();
+          await getLotofacilAnalyticalGames(
+            amount,
+          );
 
-        const analyticalGame =
-          result.game
-            .slice()
-            .sort(
-              (first, second) =>
-                first - second,
-            )
-            .map(formatNumber);
-
-        /*
-         * Não forçamos diversidade.
-         *
-         * Se a evidência atual aponta
-         * para as mesmas 15 dezenas,
-         * jogos adicionais podem repetir
-         * exatamente essa combinação.
-         */
         const analyticalGames =
-          Array.from(
-            { length: amount },
-            () =>
-              analyticalGame.slice(),
+          result.games.map(
+            (game) =>
+              game
+                .slice()
+                .sort(
+                  (first, second) =>
+                    first - second,
+                )
+                .map(formatNumber),
           );
 
         setGames(
@@ -247,10 +257,6 @@ export default function Gerador() {
       }
     }
 
-    /*
-     * Outras modalidades permanecem
-     * exatamente no fluxo existente.
-     */
     setGames(
       generateGames(
         selectedLottery,
@@ -412,7 +418,7 @@ export default function Gerador() {
                 id="generator-amount"
                 type="number"
                 min={MIN_GAMES}
-                max={MAX_GAMES}
+                max={selectedLotteryKey === "lotofacil" ? LOTOFACIL_MAX_GAMES : DEFAULT_MAX_GAMES}
                 step="1"
                 inputMode="numeric"
                 value={amount}
@@ -428,7 +434,9 @@ export default function Gerador() {
                   setAmount(
                     (current) =>
                       Math.min(
-                        MAX_GAMES,
+                        selectedLotteryKey === "lotofacil"
+                          ? LOTOFACIL_MAX_GAMES
+                          : DEFAULT_MAX_GAMES,
                         current + 1,
                       ),
                   );
@@ -436,7 +444,12 @@ export default function Gerador() {
                   clearGeneration();
                 }}
                 disabled={
-                  amount >= MAX_GAMES
+                  amount >=
+                    (
+                      selectedLotteryKey === "lotofacil"
+                        ? LOTOFACIL_MAX_GAMES
+                        : DEFAULT_MAX_GAMES
+                    )
                 }
               >
                 +
@@ -444,7 +457,10 @@ export default function Gerador() {
             </div>
 
             <small>
-              Limite de {MAX_GAMES} jogos
+              Limite de{" "}
+              {selectedLotteryKey === "lotofacil"
+                ? LOTOFACIL_MAX_GAMES
+                : DEFAULT_MAX_GAMES} jogos
               por geração.
             </small>
           </div>
@@ -560,6 +576,7 @@ export default function Gerador() {
     </section>
   );
 }
+
 
 
 
