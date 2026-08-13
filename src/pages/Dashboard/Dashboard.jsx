@@ -323,13 +323,13 @@ export default function Dashboard() {
 
           <div className="empty-module">
             <strong>
-              Motor ainda não implementado
+              Motor analítico ativo
             </strong>
 
             <p>
-              O gerador será construído com regras
-              específicas para cada modalidade e
-              métricas claramente identificadas.
+              Geração baseada no histórico oficial e
+              em estratégia analítica validada para a
+              Lotofácil.
             </p>
           </div>
         </article>
