@@ -50,7 +50,7 @@ export default function AppShell({ children }) {
       <div className="workspace">
         <header className="topbar">
           <div>
-            <small>Produto</small>
+
             <strong>Palpitaco Loterias</strong>
           </div>
 

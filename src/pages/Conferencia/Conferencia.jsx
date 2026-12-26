@@ -285,7 +285,7 @@ export default function Conferencia() {
 
         <small className="conf-hint">
           Até {fmt(MAX_GAMES)} jogos, com {betSize} dezenas cada.
-          Aceita o formato do botão Copiar todos do Gerador.
+          Cole os jogos do Gerador ou digite um jogo por linha.
         </small>
 
         <div className="conf-actions">
@@ -454,7 +454,7 @@ export default function Conferencia() {
                     <span className={
                       game.prizeBand ? "conf-prize" : "conf-score"
                     }>
-                      {game.hits} acertos
+                      {game.hits} {game.hits === 1 ? "acerto" : "acertos"}
                     </span>
                   </div>
 

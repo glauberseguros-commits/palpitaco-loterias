@@ -8,7 +8,7 @@ export default function Estatisticas() {
       </header>
 
       <div className="module-placeholder">
-        As estatísticas dependerão do histórico oficial persistido.
+        Estatísticas em breve.
       </div>
     </section>
   );
