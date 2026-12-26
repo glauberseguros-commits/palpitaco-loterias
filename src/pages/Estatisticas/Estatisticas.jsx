@@ -97,7 +97,7 @@ function Distribution({
 
       {latest !== null && latest !== undefined && (
         <p className="stats-note">
-          Último concurso: {latest}
+          {latest} {latest === 1 ? "dezena repetida" : "dezenas repetidas"} no último concurso
         </p>
       )}
 

@@ -1361,6 +1361,13 @@
     0 22px 60px rgba(0, 0, 0, 0.2);
 }
 
+:is(.premium-results-page > .page-header) {
+  width: 100%;
+  max-width: 920px;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
 .premium-search-panel .clean-search-heading {
   padding-bottom: 4px;
 }
@@ -1506,6 +1513,12 @@ input {
   .premium-results-page-single
   .premium-search-panel {
     max-width: 760px;
+  }
+  .premium-results-page-single
+  :is(.premium-results-page > .page-header) {
+    max-width: 760px;
+    margin-inline: auto;
+    box-sizing: border-box;
   }
 }
 
