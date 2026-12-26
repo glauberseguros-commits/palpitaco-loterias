@@ -54,9 +54,14 @@ export default function AppShell({ children }) {
             <strong>Palpitaco Loterias</strong>
           </div>
 
-          <a href="/" className="portal-link">
-            Voltar ao portal
-          </a>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            <a href="/" className="portal-link">
+              Voltar ao portal
+            </a>
+            <a href="/sair" className="portal-link">
+              Sair
+            </a>
+          </div>
         </header>
 
         <main className="content">{children}</main>

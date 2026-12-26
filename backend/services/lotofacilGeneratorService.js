@@ -15,8 +15,7 @@ const LOTTERY_KEY =
 const EXPECTED_DRAW_SIZE =
   15;
 
-const MAX_GAMES =
-  100;
+const MAX_GAMES = 5000;
 
 function normalizeNumbers(values) {
   if (!Array.isArray(values)) {

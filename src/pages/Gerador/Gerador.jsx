@@ -12,8 +12,13 @@ import {
 } from "../../services/lotteryResultsService";
 
 const MIN_GAMES = 1;
-const DEFAULT_MAX_GAMES = 20;
-const LOTOFACIL_MAX_GAMES = 100;
+const DEFAULT_MAX_GAMES = 5000;
+const LOTOFACIL_MAX_GAMES = 5000;
+const GAMES_PER_PAGE = 100;
+
+function getGameSize(lottery) {
+  return lottery.betSize ?? lottery.drawSize;
+}
 
 function getSecureRandomIndex(
   maximum,
@@ -80,7 +85,7 @@ function generateSingleGame(
   }
 
   return pool
-    .slice(0, lottery.drawSize)
+    .slice(0, getGameSize(lottery))
     .sort(
       (first, second) =>
         first - second,
@@ -139,6 +144,10 @@ export default function Gerador() {
     setGames,
   ] = useState([]);
 
+  const [resultPage, setResultPage] = useState(1);
+  const [generating, setGenerating] = useState(false);
+  const [generationError, setGenerationError] = useState("");
+
   const [
     copyStatus,
     setCopyStatus,
@@ -157,6 +166,8 @@ export default function Gerador() {
     );
 
   function clearGeneration() {
+    setResultPage(1);
+    setGenerationError("");
     setGames([]);
     setCopyStatus("");
   }
@@ -216,53 +227,48 @@ export default function Gerador() {
   }
 
   async function handleGenerate() {
+    if (generating) return;
+
+    setGenerating(true);
+    setGenerationError("");
     setCopyStatus("");
+    setGames([]);
+    setResultPage(1);
 
-    if (
-      selectedLotteryKey ===
-      "lotofacil"
-    ) {
-      try {
-        const result =
-          await getLotofacilAnalyticalGames(
-            amount,
-          );
+    try {
+      let generatedGames;
 
-        const analyticalGames =
-          result.games.map(
-            (game) =>
-              game
-                .slice()
-                .sort(
-                  (first, second) =>
-                    first - second,
-                )
-                .map(formatNumber),
-          );
+      if (selectedLotteryKey === "lotofacil") {
+        const result = await getLotofacilAnalyticalGames(amount);
 
-        setGames(
-          analyticalGames,
+        generatedGames = result.games.map(
+          game => game.slice()
+            .sort((a, b) => a - b)
+            .map(formatNumber)
         );
-
-        return;
-      } catch (error) {
-        console.error(
-          "[LOTOFACIL_ANALYTICAL_GENERATION_ERROR]",
-          error,
-        );
-
-        setGames([]);
-
-        return;
+      } else {
+        generatedGames = generateGames(selectedLottery, amount);
       }
-    }
 
-    setGames(
-      generateGames(
-        selectedLottery,
-        amount,
-      ),
-    );
+      if (generatedGames.length !== amount) {
+        throw new Error(
+          "Quantidade solicitada nao foi gerada integralmente."
+        );
+      }
+
+      setGames(generatedGames);
+    } catch (error) {
+      console.error("[GENERATION_ERROR]", error);
+
+      setGenerationError(
+        "Nao foi possivel gerar os jogos. " +
+        (error?.message || "Tente novamente.")
+      );
+
+      setGames([]);
+    } finally {
+      setGenerating(false);
+    }
   }
 
   async function handleCopy() {
@@ -293,6 +299,18 @@ export default function Gerador() {
       );
     }
   }
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(games.length / GAMES_PER_PAGE)
+  );
+
+  const firstGameIndex = (resultPage - 1) * GAMES_PER_PAGE;
+
+  const visibleGames = games.slice(
+    firstGameIndex,
+    firstGameIndex + GAMES_PER_PAGE
+  );
 
   return (
     <section className="page generator-page">
@@ -332,6 +350,7 @@ export default function Gerador() {
               <button
                 key={lottery.key}
                 type="button"
+                disabled={generating}
                 className={
                   selectedLotteryKey ===
                   lottery.key
@@ -349,7 +368,7 @@ export default function Gerador() {
                 </span>
 
                 <small>
-                  {lottery.drawSize} dezenas
+                  {getGameSize(lottery)} dezenas
                 </small>
               </button>
             ),
@@ -379,7 +398,7 @@ export default function Gerador() {
             </span>
 
             <strong>
-              {selectedLottery.drawSize}
+              {getGameSize(selectedLottery)}
             </strong>
           </div>
 
@@ -407,8 +426,7 @@ export default function Gerador() {
 
                   clearGeneration();
                 }}
-                disabled={
-                  amount <= MIN_GAMES
+                disabled={generating || amount <= MIN_GAMES
                 }
               >
                 −
@@ -416,6 +434,7 @@ export default function Gerador() {
 
               <input
                 id="generator-amount"
+                disabled={generating}
                 type="number"
                 min={MIN_GAMES}
                 max={selectedLotteryKey === "lotofacil" ? LOTOFACIL_MAX_GAMES : DEFAULT_MAX_GAMES}
@@ -443,8 +462,7 @@ export default function Gerador() {
 
                   clearGeneration();
                 }}
-                disabled={
-                  amount >=
+                disabled={generating || amount >=
                     (
                       selectedLotteryKey === "lotofacil"
                         ? LOTOFACIL_MAX_GAMES
@@ -469,13 +487,18 @@ export default function Gerador() {
             type="button"
             className="generator-primary-button"
             onClick={handleGenerate}
+            disabled={generating}
           >
-            {games.length > 0
-              ? "Gerar novamente"
-              : "Gerar jogos"}
+            {generating ? "Gerando jogos..." : games.length > 0 ? "Gerar novamente" : "Gerar jogos"}
           </button>
         </div>
       </section>
+
+      {generationError && (
+        <p role="alert" style={{ color: "#ef9999" }}>
+          {generationError}
+        </p>
+      )}
 
       {games.length === 0 ? (
         <section className="generator-empty-state">
@@ -526,8 +549,58 @@ export default function Gerador() {
             </div>
           </div>
 
+          {totalPages > 1 && (
+            <div
+              className="generator-result-actions"
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: 12,
+                margin: "16px 0"
+              }}
+            >
+              <button
+                type="button"
+                disabled={resultPage <= 1}
+                onClick={() => setResultPage(1)}
+              >
+                Inicio
+              </button>
+
+              <button
+                type="button"
+                disabled={resultPage <= 1}
+                onClick={() => setResultPage(p => p - 1)}
+              >
+                Anterior
+              </button>
+
+              <small>
+                {resultPage} / {totalPages}
+              </small>
+
+              <button
+                type="button"
+                disabled={resultPage >= totalPages}
+                onClick={() => setResultPage(p => p + 1)}
+              >
+                Proxima
+              </button>
+
+              <button
+                type="button"
+                disabled={resultPage >= totalPages}
+                onClick={() => setResultPage(totalPages)}
+              >
+                Ultima
+              </button>
+            </div>
+          )}
+
           <div className="generator-games-list">
-            {games.map(
+            {visibleGames.map(
               (game, gameIndex) => (
                 <article
                   key={`${gameIndex}-${game.join("-")}`}
@@ -537,7 +610,7 @@ export default function Gerador() {
                     <span>
                       Jogo{" "}
                       {String(
-                        gameIndex + 1,
+                        firstGameIndex + gameIndex + 1,
                       ).padStart(
                         2,
                         "0",
@@ -552,7 +625,7 @@ export default function Gerador() {
                   <div
                     className="generator-game-numbers"
                     aria-label={
-                      `Jogo ${gameIndex + 1}`
+                      `Jogo ${firstGameIndex + gameIndex + 1}`
                     }
                   >
                     {game.map(

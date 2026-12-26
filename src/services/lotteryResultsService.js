@@ -18,14 +18,14 @@ function validateApiBaseUrl() {
   }
 }
 
-async function requestJson(path) {
+async function requestJson(path, timeoutMs = REQUEST_TIMEOUT_MS) {
   validateApiBaseUrl();
 
   const controller = new AbortController();
 
   const timeout = window.setTimeout(
     () => controller.abort(),
-    REQUEST_TIMEOUT_MS,
+    timeoutMs,
   );
 
   try {
@@ -367,7 +367,7 @@ export async function getLotofacilAnalyticalGames(
       requestedAmount,
     ) ||
     requestedAmount < 1 ||
-    requestedAmount > 100
+    requestedAmount > 5000
   ) {
     throw new Error(
       "Quantidade de jogos da Lotofácil inválida.",
@@ -385,6 +385,7 @@ export async function getLotofacilAnalyticalGames(
   const payload =
     await requestJson(
       `/api/lotteries/lotofacil/generate?${parameters.toString()}`,
+      90000,
     );
 
   if (

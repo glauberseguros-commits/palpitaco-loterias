@@ -28,7 +28,7 @@ router.get(
       if (
         !Number.isInteger(amount) ||
         amount < 1 ||
-        amount > 100
+        amount > 5000
       ) {
         return response
           .status(400)
@@ -40,7 +40,7 @@ router.get(
                 "INVALID_AMOUNT",
 
               message:
-                "Quantidade deve estar entre 1 e 100.",
+                "Quantidade deve estar entre 1 e 5000.",
             },
           });
       }

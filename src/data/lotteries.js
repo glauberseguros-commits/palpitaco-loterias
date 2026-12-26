@@ -26,6 +26,7 @@ export const LOTTERY_CATALOG = [
     minNumber: 0,
     maxNumber: 99,
     drawSize: 20,
+    betSize: 50,
   },
 ];
 

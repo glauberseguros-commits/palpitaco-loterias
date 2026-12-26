@@ -23,7 +23,7 @@
 
 const LOTOFACIL_UNIVERSE = 25;
 const LOTOFACIL_DRAW_SIZE = 15;
-const LOTOFACIL_MAX_GAMES = 100;
+const LOTOFACIL_MAX_GAMES = 5000;
 
 function average(values) {
   if (
