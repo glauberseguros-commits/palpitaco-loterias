@@ -101,7 +101,7 @@ export default function Dashboard() {
     resultsByLottery[selectedLotteryKey] || null;
 
   return (
-    <section className="page">
+    <section className="page" style={{ width: "100%", maxWidth: "760px", marginInline: "auto", boxSizing: "border-box" }}>
       <header className="page-header">
         <span className="eyebrow">
           Visão geral
