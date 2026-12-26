@@ -1,0 +1,263 @@
+.conference-page {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  --conf-gold: #e3cf73;
+  --conf-border: rgba(227, 207, 115, .22);
+  --conf-muted: #aaa79b;
+}
+
+.conference-page .conf-card {
+  margin: 20px 0;
+  padding: 24px;
+  background: #121210;
+  border: 1px solid var(--conf-border);
+  border-radius: 18px;
+  min-width: 0;
+}
+
+.conference-page h2 {
+  font-size: 1.25rem;
+  margin: 0 0 16px;
+}
+
+.conference-page h3 {
+  margin: 22px 0 12px;
+  font-size: 1rem;
+}
+
+.conference-page .conf-lotteries,
+.conference-page .conf-metrics,
+.conference-page .conf-distribution {
+  display: grid;
+  gap: 10px;
+}
+
+.conference-page .conf-lotteries {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.conference-page .conf-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.conference-page .conf-distribution {
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+}
+
+.conference-page button,
+.conference-page input,
+.conference-page textarea,
+.conference-page select {
+  font: inherit;
+  color: inherit;
+  background: #0c0c0b;
+  border: 1px solid var(--conf-border);
+  border-radius: 10px;
+}
+
+.conference-page button {
+  min-height: 44px;
+  padding: 10px 15px;
+  cursor: pointer;
+}
+
+.conference-page button:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+}
+
+.conference-page button:not(:disabled):hover {
+  border-color: var(--conf-gold);
+}
+
+.conference-page .conf-lotteries button,
+.conference-page .conf-distribution button {
+  text-align: left;
+  display: grid;
+  gap: 6px;
+}
+
+.conference-page .conf-active,
+.conference-page .conf-primary {
+  background: linear-gradient(125deg, #f0df8e, #c4a342);
+  color: #101008;
+  font-weight: 750;
+}
+
+.conference-page .conf-label {
+  display: block;
+  margin: 22px 0 7px;
+  font-weight: 650;
+}
+
+.conference-page input,
+.conference-page textarea,
+.conference-page select {
+  padding: 12px;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.conference-page input,
+.conference-page textarea {
+  width: 100%;
+}
+
+.conference-page textarea {
+  resize: vertical;
+  min-height: 160px;
+  line-height: 1.6;
+}
+
+.conference-page .conf-hint {
+  display: block;
+  margin: 12px 0;
+  color: var(--conf-muted);
+  font-size: .85rem;
+  line-height: 1.5;
+}
+
+.conference-page .conf-actions,
+.conference-page .conf-heading,
+.conference-page .conf-game-heading,
+.conference-page .conf-pagination {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.conference-page .conf-actions {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.conference-page .conf-heading,
+.conference-page .conf-game-heading {
+  justify-content: space-between;
+}
+
+.conference-page .conf-heading p {
+  color: var(--conf-muted);
+  margin: 5px 0;
+}
+
+.conference-page .conf-pagination {
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.conference-page .conf-metrics > div {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: #0d0d0c;
+  border: 1px solid var(--conf-border);
+  border-radius: 12px;
+}
+
+.conference-page .conf-metrics strong,
+.conference-page .conf-distribution strong {
+  font-size: 1.5rem;
+  color: var(--conf-gold);
+}
+
+.conference-page .conf-distribution .conf-active strong {
+  color: #101008;
+}
+
+.conference-page .conf-game-list {
+  display: grid;
+  gap: 12px;
+}
+
+.conference-page .conf-game {
+  border: 1px solid var(--conf-border);
+  border-radius: 12px;
+  padding: 14px;
+  background: #0d0d0c;
+}
+
+.conference-page .conf-game-heading {
+  margin-bottom: 14px;
+}
+
+.conference-page .conf-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px 0;
+}
+
+.conference-page .conf-numbers span {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border: 1px solid #35352e;
+  border-radius: 50%;
+  background: #1a1a18;
+  color: #c8c8bc;
+  font-size: .85rem;
+  font-weight: 700;
+}
+
+.conference-page .conf-numbers .conf-hit {
+  color: #141208;
+  background: var(--conf-gold);
+  border-color: var(--conf-gold);
+}
+
+.conference-page .conf-prize,
+.conference-page .conf-score {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--conf-border);
+}
+
+.conference-page .conf-prize {
+  color: var(--conf-gold);
+  background: rgba(227, 207, 115, .09);
+}
+
+.conference-page .conf-error {
+  padding: 14px;
+  margin-top: 16px;
+  color: #f3a9a9;
+  border: 1px solid #743d3d;
+  border-radius: 10px;
+  line-height: 1.5;
+}
+
+.conference-page .conf-error p {
+  margin: 6px 0;
+}
+
+@media (max-width: 680px) {
+  .conference-page .conf-card {
+    padding: 14px;
+  }
+
+  .conference-page .conf-lotteries {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .conference-page .conf-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .conference-page .conf-heading > select {
+    width: 100%;
+  }
+
+  .conference-page .conf-numbers span {
+    width: 29px;
+    height: 29px;
+    font-size: .75rem;
+  }
+
+  .conference-page .conf-actions button {
+    flex: 1;
+  }
+}
