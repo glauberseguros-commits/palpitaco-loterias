@@ -1,4 +1,3 @@
-import { Link as PublicToolLink } from "react-router-dom";
 import {
   useEffect,
   useState,
@@ -141,7 +140,7 @@ export default function Dashboard() {
         ))}
       </div>
 
-      <div className="dashboard-grid">
+      <div style={{ gridTemplateColumns: "minmax(0, 1fr)", width: "100%", maxWidth: "760px", marginInline: "auto" }} className="dashboard-grid">
         <article className="panel result-panel">
           <div className="panel-heading">
             <div>
@@ -310,83 +309,6 @@ export default function Dashboard() {
             )}
         </article>
 
-        <article className="panel">
-          <div className="panel-heading">
-            <div>
-              <span className="panel-label">
-                Ferramenta
-              </span>
-
-              <h2>Ferramentas</h2>
-            </div>
-          </div>
-
-          <div className="empty-module">
-            <strong>
-              Acesso rápido
-            </strong>
-
-
-  <div style={{
-    display: "grid",
-    gap: "12px",
-    marginTop: "18px"
-  }}>
-    {[
-      {
-        to: "/gerador",
-        title: "Gerador de jogos",
-        description: "Crie suas combinações."
-      },
-      {
-        to: "/conferencia",
-        title: "Conferência",
-        description: "Confira seus jogos."
-      },
-      {
-        to: "/estatisticas",
-        title: "Estatísticas",
-        description: "Em breve."
-      }
-    ].map(tool => (
-      <PublicToolLink
-        key={tool.to}
-        to={tool.to}
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: "16px",
-          padding: "16px",
-          border: "1px solid rgba(220,195,100,0.25)",
-          borderRadius: "12px",
-          background: "rgba(220,195,100,0.04)",
-          color: "inherit",
-          textDecoration: "none"
-        }}
-      >
-        <div>
-          <strong style={{
-            color: "#e4ce70",
-            display: "block"
-          }}>
-            {tool.title}
-          </strong>
-          <small style={{
-            display: "block",
-            marginTop: "6px",
-            opacity: 0.75
-          }}>
-            {tool.description}
-          </small>
-        </div>
-        <span aria-hidden="true">→</span>
-      </PublicToolLink>
-    ))}
-  </div>
-
-          </div>
-        </article>
       </div>
     </section>
   );
