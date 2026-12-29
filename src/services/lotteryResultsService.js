@@ -473,3 +473,90 @@ export async function getLotofacilAnalyticalGame() {
   };
 }
 
+
+
+export async function getUniversalCoverageGames(
+    lotteryKey,
+    amount = 1,
+) {
+    const definitions = {
+        lotofacil: [15, 1, 25],
+        "mega-sena": [6, 1, 60],
+        quina: [5, 1, 80],
+        lotomania: [50, 0, 99],
+    };
+
+    if (!Object.hasOwn(definitions, lotteryKey)) {
+        throw new Error("Modalidade invalida.");
+    }
+
+    if (
+        !Number.isInteger(amount) ||
+        amount < 1 ||
+        amount > 5000
+    ) {
+        throw new Error(
+            "Quantidade deve estar entre 1 e 5000.",
+        );
+    }
+
+    const [size, minimum, maximum] =
+        definitions[lotteryKey];
+
+    const parameters = new URLSearchParams({
+        amount: String(amount),
+    });
+
+    const payload = await requestJson(
+        `/api/lotteries/coverage/${lotteryKey}/generate?${parameters}`,
+        120000,
+    );
+
+    if (
+        payload.generatedBy !== "coverage_engine" ||
+        payload.lotteryKey !== lotteryKey ||
+        payload.betSize !== size ||
+        !Array.isArray(payload.games) ||
+        payload.games.length !== amount
+    ) {
+        throw new Error(
+            "Resposta invalida do Motor Universal.",
+        );
+    }
+
+    const games = payload.games.map((game) => {
+        if (
+            !Array.isArray(game) ||
+            game.length !== size ||
+            new Set(game).size !== size ||
+            game.some(
+                (number) =>
+                    !Number.isInteger(number) ||
+                    number < minimum ||
+                    number > maximum,
+            )
+        ) {
+            throw new Error(
+                "Motor Universal retornou jogo invalido.",
+            );
+        }
+
+        return [...game].sort((a, b) => a - b);
+    });
+
+    if (
+        new Set(
+            games.map((game) => game.join("-")),
+        ).size !== amount
+    ) {
+        throw new Error(
+            "Motor Universal retornou jogos duplicados.",
+        );
+    }
+
+    return {
+        games,
+        strategy: payload.strategy || null,
+        generatedBy: payload.generatedBy,
+    };
+}

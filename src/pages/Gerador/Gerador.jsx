@@ -8,7 +8,7 @@ import {
 } from "../../data/lotteries";
 
 import {
-  getLotofacilAnalyticalGames,
+  getLotofacilAnalyticalGames, getUniversalCoverageGames,
 } from "../../services/lotteryResultsService";
 
 const MIN_GAMES = 1;
@@ -238,6 +238,11 @@ export default function Gerador() {
     try {
       let generatedGames;
 
+      if (
+        import.meta.env.VITE_LOTTERY_GENERATOR_MODE === "legacy"
+      ) {
+
+
       if (selectedLotteryKey === "lotofacil") {
         const result = await getLotofacilAnalyticalGames(amount);
 
@@ -248,6 +253,16 @@ export default function Gerador() {
         );
       } else {
         generatedGames = generateGames(selectedLottery, amount);
+      }
+      } else {
+        const result = await getUniversalCoverageGames(
+          selectedLotteryKey,
+          amount,
+        );
+
+        generatedGames = result.games.map(
+          game => game.map(formatNumber)
+        );
       }
 
       if (generatedGames.length !== amount) {
